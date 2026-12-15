@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1d1424">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Blueberry's Christmas</title>
+<title>A Very Blueberry Christmas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -358,8 +358,9 @@ scenes.title = {
     g.globalCompositeOperation = 'lighter';
     for (const b of this.bokeh) glow(b.x, b.y, b.r, b.c, .22);
     g.globalCompositeOperation = 'source-over';
+    txt('a very', W / 2, H * .2 - 40, 20, '#c6b3d6', { w: 400 });
     txt('Blueberry', W / 2, H * .2, 54, '#f6ead7');
-    txt('a christmas card', W / 2, H * .2 + 42, 17, '#c6b3d6', { w: 400 });
+    txt('Christmas', W / 2, H * .2 + 44, 30, '#f6ead7');
     g.fillStyle = 'rgba(0,0,0,.35)'; ell(W / 2 + 4, H * .67, 62, 10);
     drawBlue(W / 2 - 6, H * .67, 2.7, { pose: 'sit', t: this.t, blink: blinkAt(this.t), look: Math.sin(this.t * .7) * .6 });
     g.globalAlpha = .55 + .45 * Math.sin(this.t * 3.2);
