@@ -170,6 +170,7 @@ function drawPops(list) {
 
 /* ---------- cats ---------- */
 const BL = { body: '#17171f', far: '#0d0d13', sheen: '#3d4664', ear: '#5e3a4a', eye: '#f4b42c', eyeDk: '#b9730f', collar: '#2f63ea', nose: '#3c2a33' };
+let P = BL;   // active cat palette for blueHead/drawBlue (Xena reuses the same rig when running)
 
 function blueHead(o) {
   const ears = o.ears || 0, blink = o.blink || 0, look = o.look || 0;
@@ -177,44 +178,48 @@ function blueHead(o) {
   const eL = [E([-12, -4], [-12, -1]), E([-11, -27], [-26, -13]), E([-1, -11], [-3, -8])];
   const eR = [E([1, -12], [3, -10]), E([10, -29], [20, -18]), E([13, -3], [12, -2])];
   for (const e of [eL, eR]) {
-    g.fillStyle = BL.body; tri(e);
+    g.fillStyle = P.body; tri(e);
     const c = [(e[0][0] + e[1][0] + e[2][0]) / 3, (e[0][1] + e[1][1] + e[2][1]) / 3 + 2];
-    g.fillStyle = BL.ear; tri(e.map(p => [lerp(p[0], c[0], .42), lerp(p[1], c[1], .42)]));
+    g.fillStyle = P.ear; tri(e.map(p => [lerp(p[0], c[0], .42), lerp(p[1], c[1], .42)]));
   }
-  g.fillStyle = BL.body; circle(0, 0, 13); ell(1, 4, 14, 10.5); ell(9, 5, 7.5, 5.5);
-  g.strokeStyle = BL.sheen; g.globalAlpha = .55; g.lineWidth = 2;
+  g.fillStyle = P.body; circle(0, 0, 13); ell(1, 4, 14, 10.5); ell(9, 5, 7.5, 5.5);
+  if (P.patches) {
+    g.save(); g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.clip();
+    g.fillStyle = P.patches[0]; ell(-8, -7, 7, 6); g.fillStyle = P.patches[1]; ell(6, -10, 4, 3); g.restore();
+  }
+  g.strokeStyle = P.sheen; g.globalAlpha = .55; g.lineWidth = 2;
   g.beginPath(); g.arc(0, 0, 10.5, Math.PI * 1.1, Math.PI * 1.5); g.stroke(); g.globalAlpha = 1;
   for (const [ex, ey, r] of [[-3.5, -1.5, 4.9], [7.6, -1.5, 4.3]]) {
     g.save(); g.translate(ex, ey); g.scale(1, Math.max(.08, 1 - blink));
-    g.fillStyle = BL.eye; circle(0, 0, r);
-    g.strokeStyle = BL.eyeDk; g.lineWidth = .8; g.stroke();
+    g.fillStyle = P.eye; circle(0, 0, r);
+    g.strokeStyle = P.eyeDk; g.lineWidth = .8; g.stroke();
     g.fillStyle = '#0a0a0a'; ell(.8 + look * 1.3, 0, r * .32, r * .78);
     g.fillStyle = '#fff'; circle(-r * .3, -r * .4, r * .24);
     g.restore();
   }
-  g.fillStyle = BL.nose; tri([[13.6, 1.4], [16.8, 1.4], [15.2, 3.6]]);
+  g.fillStyle = P.nose; tri([[13.6, 1.4], [16.8, 1.4], [15.2, 3.6]]);
   g.strokeStyle = '#000'; g.lineWidth = .8;
   g.beginPath(); g.moveTo(15.2, 3.6); g.quadraticCurveTo(14.4, 6.2, 12, 5.6); g.stroke();
   g.strokeStyle = 'rgba(205,205,220,.55)'; g.lineWidth = .6;
   for (const [x2, y2] of [[27, 1.5], [27, 5.5], [25.5, 9.5]]) { g.beginPath(); g.moveTo(13, 5); g.lineTo(x2, y2); g.stroke(); }
   // collar
-  g.strokeStyle = BL.collar; g.lineWidth = 3.6;
+  g.strokeStyle = P.collar; g.lineWidth = 3.6;
   g.beginPath(); g.moveTo(-11, 7); g.quadraticCurveTo(-5, 17.5, 5, 15); g.stroke();
   g.fillStyle = '#fff'; for (const [x, y] of [[-8.5, 10.6], [-4.5, 14], [0, 15.4]]) circle(x, y, .9);
 }
 
 function blueSit(o) {
   const t = o.t || 0, sw = Math.sin(t * 2) * 3;
-  g.strokeStyle = BL.body; g.lineWidth = 5.5;
+  g.strokeStyle = P.body; g.lineWidth = 5.5;
   g.beginPath(); g.moveTo(-14, -3); g.bezierCurveTo(-4, 3, 16, 3, 22 + sw * .3, -2);
   g.quadraticCurveTo(26, -6, 24 + sw * .5, -9); g.stroke();
-  g.fillStyle = BL.body; ell(-6, -11, 15, 11); ell(-2, -24, 12, 19, -.28);
-  g.strokeStyle = BL.sheen; g.globalAlpha = .5; g.lineWidth = 2;
+  g.fillStyle = P.body; ell(-6, -11, 15, 11); ell(-2, -24, 12, 19, -.28);
+  g.strokeStyle = P.sheen; g.globalAlpha = .5; g.lineWidth = 2;
   g.beginPath(); g.ellipse(-2, -24, 9.5, 16, -.28, Math.PI * .95, Math.PI * 1.45); g.stroke(); g.globalAlpha = 1;
-  g.lineWidth = 5.5; g.strokeStyle = BL.body;
+  g.lineWidth = 5.5; g.strokeStyle = P.body;
   g.beginPath(); g.moveTo(5, -20); g.lineTo(5.5, -1); g.stroke();
   g.beginPath(); g.moveTo(10, -20); g.lineTo(11.5, -1); g.stroke();
-  g.strokeStyle = BL.sheen; g.globalAlpha = .35; g.lineWidth = 1; g.beginPath(); g.moveTo(8, -14); g.lineTo(8.6, -2); g.stroke(); g.globalAlpha = 1;
+  g.strokeStyle = P.sheen; g.globalAlpha = .35; g.lineWidth = 1; g.beginPath(); g.moveTo(8, -14); g.lineTo(8.6, -2); g.stroke(); g.globalAlpha = 1;
   if (o.ribbon) {
     g.strokeStyle = '#ff7a1f'; g.lineWidth = 2.8;
     g.beginPath(); g.moveTo(-13, -28); g.quadraticCurveTo(-2, -20, 9, -30); g.stroke();
@@ -226,6 +231,7 @@ function blueSit(o) {
 
 function drawBlue(x, y, s, o = {}) {
   const d = o.dir || 1, pose = o.pose || 'walk', t = o.t || 0;
+  P = o.pal || BL;
   g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(s * d, s);
   g.lineCap = 'round'; g.lineJoin = 'round';
   if (pose === 'sit') { blueSit(o); g.restore(); return; }
@@ -247,15 +253,20 @@ function drawBlue(x, y, s, o = {}) {
     g.strokeStyle = col; g.lineWidth = 5.6; g.beginPath(); g.moveTo(ax, ay);
     g.lineTo(ax + Math.sin(la[i]) * ll, ay + Math.cos(la[i]) * ll); g.stroke();
   };
-  leg(0, BL.far); leg(1, BL.far);
+  leg(0, P.far); leg(1, P.far);
   const sw = Math.sin(t * 2.3) * 5;
-  g.strokeStyle = BL.body; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-20, by - 3);
+  g.strokeStyle = P.body; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-20, by - 3);
   if (tail > 0) { g.bezierCurveTo(-34, by - 6, -36 + sw * .3, by - 30, -29 + sw, by - 44); g.quadraticCurveTo(-26 + sw * 1.2, by - 50, -21 + sw, by - 47); }
   else g.bezierCurveTo(-34, by, -42, by - 10 + sw, -52, by - 4 + sw * 1.5);
   g.stroke();
   g.save(); g.translate(0, by); g.rotate(br);
-  g.fillStyle = BL.body; ell(0, 0, 24, 12.5); ell(15, -3, 10, 11, -.4);
-  g.strokeStyle = BL.sheen; g.globalAlpha = .55; g.lineWidth = 2.2;
+  g.fillStyle = P.body; ell(0, 0, 24, 12.5); ell(15, -3, 10, 11, -.4);
+  if (P.patches) {   // tortie patches
+    g.save(); g.beginPath(); g.ellipse(0, 0, 24, 12.5, 0, 0, TAU); g.clip();
+    g.fillStyle = P.patches[0]; ell(-12, -4, 9, 7, .3); g.fillStyle = P.patches[1]; ell(8, 4, 8, 6, -.3);
+    g.fillStyle = P.patches[2]; ell(14, -8, 6, 4); g.restore();
+  }
+  g.strokeStyle = P.sheen; g.globalAlpha = .55; g.lineWidth = 2.2;
   g.beginPath(); g.ellipse(0, 0, 21, 9.5, 0, Math.PI * 1.12, Math.PI * 1.78); g.stroke(); g.globalAlpha = 1;
   if (o.ribbon) {
     g.strokeStyle = '#ff7a1f'; g.lineWidth = 3;
@@ -265,15 +276,17 @@ function drawBlue(x, y, s, o = {}) {
     g.beginPath(); g.moveTo(-6, 12); g.bezierCurveTo(-14, 18, -22, 14, -30, 22 + sw * .5); g.stroke();
   }
   g.restore();
-  leg(2, BL.body); leg(3, BL.body);
+  leg(2, P.body); leg(3, P.body);
   g.save(); g.translate(hx, hy); if (o.headRot) g.rotate(o.headRot); blueHead(o); g.restore();
   g.restore();
 }
 
 const XE = { body: '#141216', p1: '#7a3c1b', p2: '#b8662c', p3: '#4e2611', white: '#efe5d6', eye: '#cddd4a', collar: '#7c4ad6' };
+// Xena in Blue's side-view rig, for running
+const XE_RUN = { body: XE.body, far: '#0b0a0c', sheen: '#4a3a3a', ear: '#5a3a42', eye: XE.eye, eyeDk: '#8a9a20', collar: XE.collar, nose: '#6b4448', patches: [XE.p1, XE.p2, XE.p3] };
 function drawXena(x, y, s, o = {}) {
   const t = o.t || 0, look = clamp(o.look || 0, -1, 1), glare = o.glare ?? 1, blink = o.blink || 0;
-  g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round';
   g.strokeStyle = XE.body; g.lineWidth = 6;
   g.beginPath(); g.moveTo(12, -6); g.bezierCurveTo(28, -2, 34, -6, 33, -16 + Math.sin(t * 1.5) * 2); g.stroke();
   g.fillStyle = XE.body; ell(0, -27, 20, 27);
@@ -284,7 +297,7 @@ function drawXena(x, y, s, o = {}) {
   g.restore();
   g.fillStyle = XE.body; ell(-7, -2.5, 6.5, 4); ell(7, -2.5, 6.5, 4);
   g.fillStyle = XE.white; ell(8, -1.8, 3.2, 2);
-  g.save(); g.translate(0, -62);
+  g.save(); g.translate(0, -62); if (o.headRot) g.rotate(o.headRot);
   for (const sg of [-1, 1]) {
     const e = [[17 * sg, -2], [14 * sg, -26], [3 * sg, -14]];
     g.fillStyle = XE.body; tri(e);
@@ -395,7 +408,6 @@ scenes.bed = {
     if (t > 3.6 && !f.kick) { f.kick = 1; b.flying = true; b.pose = 'flail'; b.vx = 250; b.vy = -460; sfx.thud(); meow(1.5, .16, .05, .3); }
     if (b.flying) { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += 8 * dt; }
     else b.y = this.lumpTop() + 6;
-    if (t > 4.1 && !f.say) { f.say = 1; say('Blueberry has been asked to leave.', 2.6); }
     if (t > 6.2 && !f.go) { f.go = 1; go('hall'); }
   },
   tap() {
@@ -458,18 +470,35 @@ scenes.bed = {
     const b = this.b, paw = t > 2.7 && t < 3.6 ? Math.sin((t - 2.7) * 14) * .12 : 0;
     drawBlue(b.x, b.y, 1.6, { pose: b.pose, t, rot: b.rot, headRot: paw - (t > 1.8 && t < 3.6 ? .15 : 0), blink: blinkAt(t, 3.1), dir: 1 });
     drawPops(this.pops);
+    if (t > 3.65) this.drawBubble(t - 3.65, lt);
+  },
+  drawBubble(k, lt) {
+    // "get out!!" shouted from under the duvet
+    const s = k < .18 ? easeOut(k / .18) * 1.15 : k < .3 ? lerp(1.15, 1, (k - .18) / .12) : 1;
+    const jit = k < .6 ? Math.sin(k * 60) * 1.5 : 0;
+    const tx = 104, ty = lt + 8, cx = 92 + jit, cy = lt - 52;
+    g.save(); g.translate(cx, cy); g.scale(s, s); g.translate(-cx, -cy);
+    g.font = `600 22px ${FONT}`;
+    const w = g.measureText('get out!!').width + 30, h = 44;
+    g.fillStyle = '#fff'; g.strokeStyle = '#1d1424'; g.lineWidth = 2.5; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(cx - 8, cy + h / 2 - 2); g.lineTo(tx, ty); g.lineTo(cx + 14, cy + h / 2 - 2); g.closePath(); g.fill(); g.stroke();
+    rr(cx - w / 2, cy - h / 2, w, h, 20); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(cx - 7, cy + h / 2 - 1); g.lineTo(cx + 13, cy + h / 2 - 1); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+    txt('get out!!', cx, cy + 1, 22, '#1d1424');
+    g.restore();
   }
 };
 
 /* ======================================================
    SCENE: hallway
    ====================================================== */
-const HALL_LEN = 1520, XENA_X = 1150, BAG_X = 650, SHOE_X = 860;
+const HALL_LEN = 1520, XENA_X = 1150, BAG_X = 650, SHOE_X = 860, CASE_X = 470, CASE_FALL = .55;
+const XJ = { shake0: .5, ugh: 1.2, jump: 1.45, dur: .6 };   // Xena's gag timings (seconds into the gag)
 scenes.hall = {
   enter() {
     Object.assign(this, { x: 70, dir: 1, vx: 0, ph: 0, state: 'enter', t: 0, ribbon: false, bagRibbon: true,
       chomped: false, ears: 0, cam: 0, door: 0, rot: 0, yoff: 0, pose: 'sit', pops: [], moved: false, boost: 0,
-      xenaSeen: false, closeup: 0, f: {}, headRot: 0 });
+      xenaSeen: false, closeup: 0, f: {}, headRot: 0, caseT: -1 });
   },
   gy() { return H - 120; },
   foot() { return this.gy() + 24; },
@@ -477,6 +506,15 @@ scenes.hall = {
     this.t += dt; const t = this.t, f = this.f;
     updPops(this.pops, dt);
     this.ears = Math.max(0, this.ears - dt * (this.boost > 0 ? 0 : .5));
+    // suitcase: Blue bumps it on the way past and it topples over
+    if (this.caseT < 0 && this.state === 'walk' && this.dir > 0 && this.x > CASE_X - 50) { this.caseT = 0; sfx.creak(); }
+    if (this.caseT >= 0) {
+      this.caseT += dt;
+      if (this.caseT > CASE_FALL && !f.caseLand) {
+        f.caseLand = 1; sfx.slam(); shake = 8; this.ears = 1;
+        addPop(this.pops, CASE_X + 110, this.gy() - 40, 'THUD', '#fff', 17); meow(1.6, .12, .08, .25);
+      }
+    }
     if (this.state === 'enter') {
       this.door = t < .3 ? t / .3 : t < .85 ? 1 : Math.max(0, 1 - (t - .85) / .12);
       if (t > .3 && t < .85) { const k = (t - .3) / .55; this.x = lerp(60, 118, easeOut(k)); this.rot = lerp(-TAU, 0, easeOut(k)); this.pose = 'flail'; this.yoff = -Math.sin(k * Math.PI) * 30; }
@@ -513,7 +551,6 @@ scenes.hall = {
         if (!gf.grab) { gf.grab = 1; sfx.rustle(); this.bagRibbon = false; this.ribbon = true; shake = 3; meow(1.4, .12, .1, .3); }
         this.pose = 'flail'; this.yoff = 0;
       } else if (k < 1.6) { this.pose = 'walk'; this.x = lerp(this.gx + 30, this.gx + 8, (k - 1.3) / .3); this.ph += dt * 8; }
-      if (k > 1.1 && !gf.say) { gf.say = 1; say("He's wearing it now.", 2.4); }
       if (k > 1.6) { this.state = 'walk'; this.pose = 'walk'; }
     } else if (this.gag === 'shoe') {
       this.pose = 'crouch';
@@ -523,13 +560,16 @@ scenes.hall = {
     } else if (this.gag === 'xena') {
       this.pose = 'walk'; this.ph = lerp(this.ph, Math.round(this.ph / Math.PI) * Math.PI, dt * 8);
       this.headRot = lerp(this.headRot, -.4, dt * 6);
-      if (k > .7 && !gf.in) { gf.in = 1; this.closeup = 1; flash = 1; sfx.dun(); say('Xena does not approve.', 2.3); }
-      if (k > 2.6 && !gf.out) { gf.out = 1; this.closeup = 0; flash = .8; this.ears = 1; this.boost = .9; this.xenaSeen = true; meow(1.6, .1, 0, .25); this.state = 'walk'; this.pose = 'walk'; }
+      // Xena shakes her head, says "ugh" and leaps off the perch to the left
+      if (k > XJ.shake0 && !gf.shake) { gf.shake = 1; sfx.rustle(); }
+      if (k > XJ.ugh && !gf.ugh) { gf.ugh = 1; meow(.72, .2, 0, .5); addPop(this.pops, XENA_X - 6, this.gy() - 375, 'ugh', '#fff', 20); }
+      if (k > XJ.jump && !gf.jump) { gf.jump = 1; sfx.jump(); }
+      if (k > XJ.jump + XJ.dur && !gf.land) { gf.land = 1; sfx.land(); }
+      if (k > XJ.jump + XJ.dur + .25) { this.xenaSeen = true; this.state = 'walk'; this.pose = 'walk'; }
     }
   },
   tap() {},
   draw() {
-    if (this.closeup) return this.drawCloseup();
     const gy = this.gy(), cam = this.cam, foot = this.foot(), t = this.t;
     let gr = g.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, '#f0e7d9'); gr.addColorStop(1, '#e0d2be');
     g.fillStyle = gr; g.fillRect(0, 0, W, gy);
@@ -550,11 +590,11 @@ scenes.hall = {
     this.drawDoor(60, gy, this.door);
     this.drawFrame(215, gy - 230);
     this.drawChair(318, gy + 12);
-    this.drawSuitcase(470, gy + 10);
+    this.drawSuitcase(CASE_X, gy + 10, this.caseAngle());
     this.drawBag(BAG_X, gy + 20, this.bagRibbon, t);
     this.drawPerch(XENA_X, gy - 255);
-    const look = clamp((this.x - XENA_X) / 160, -1, 1);
-    drawXena(XENA_X + 6, gy - 255, 1.15, { t, look, glare: .85, blink: blinkAt(t, 5.3, 1) });
+    const look = clamp((this.x - XENA_X) / 160, -1, 1), xp = this.xenaPose();
+    if (xp && !xp.jumping) drawXena(xp.x, xp.y, 1.15, { t, look, glare: .85, blink: blinkAt(t, 5.3, 1), headRot: xp.headRot });
     this.drawFrame(900, gy - 250, true);
     this.drawDoorway(1460, gy, t);
     this.drawBeetle(1330, 30, gy - 170, t); this.drawBeetle(1400, 30, gy - 210, t + 1.3);
@@ -565,6 +605,7 @@ scenes.hall = {
         ribbon: this.ribbon, ears: this.ears, headRot: this.headRot, blink: blinkAt(t, 3.3), look: this.state === 'gag' && this.gag === 'xena' ? -1 : 0,
         mv: clamp(Math.abs(this.vx) / 90, 0, 1) });
     }
+    if (xp && xp.jumping) drawXena(xp.x, xp.y, 1.15, { t, look: -1, glare: .85, rot: xp.rot });
     drawPops(this.pops);
     g.restore();
     if (this.state === 'walk' && !this.moved && t > 1.6) {
@@ -573,14 +614,17 @@ scenes.hall = {
       txt('hold to walk  →', W / 2, H - 44, 16, '#fbf3e6'); g.globalAlpha = 1;
     }
   },
-  drawCloseup() {
-    const t = this.gt;
-    const gr = g.createRadialGradient(W / 2, H * .45, 20, W / 2, H * .45, H * .7);
-    gr.addColorStop(0, '#4a2f25'); gr.addColorStop(1, '#120a08'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,220,180,.05)'; g.lineWidth = 2;
-    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + t * .1; g.beginPath(); g.moveTo(W / 2, H * .42); g.lineTo(W / 2 + Math.cos(a) * H, H * .42 + Math.sin(a) * H); g.stroke(); }
-    const s = 6.2 + t * .25;
-    drawXena(W / 2, H * .42 + 62 * s + 70, s, { t: 0, look: -.7, glare: 1.05 });
+  xenaPose() {
+    const gy = this.gy(), px = XENA_X + 6, py = gy - 255;
+    if (this.xenaSeen) return null;
+    if (!(this.state === 'gag' && this.gag === 'xena')) return { x: px, y: py };
+    const k = this.gt;
+    if (k < XJ.jump) {
+      const s = clamp((k - XJ.shake0) / (XJ.ugh - XJ.shake0), 0, 1);
+      return { x: px, y: py, headRot: Math.sin(s * Math.PI * 5) * .3 * Math.sin(s * Math.PI) };
+    }
+    const p = clamp((k - XJ.jump) / XJ.dur, 0, 1);
+    return { jumping: true, x: lerp(px, XENA_X - 330, p), y: lerp(py, this.foot(), p) - Math.sin(p * Math.PI) * 80, rot: -Math.sin(p * Math.PI) * .7 - p * .2 };
   },
   drawDoor(x, gy, open) {
     g.fillStyle = '#3a2318'; g.fillRect(x - 58, gy - 318, 116, 318);
@@ -638,7 +682,20 @@ scenes.hall = {
     for (let i = 0; i < 9; i++) { const xx = x - 38 + i * 6; g.beginPath(); g.moveTo(xx, gy - 184 + (i < 5 ? 4 : 0)); g.lineTo(xx + 2, gy - 96); g.stroke(); }
     for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x - 50 + i * 6, gy - 166); g.lineTo(x - 50 + i * 6, gy - 46); g.stroke(); }
   },
-  drawSuitcase(x, gy) {
+  caseAngle() {
+    const k = this.caseT;
+    if (k < 0) return 0;
+    if (k < .12) return -Math.sin(k / .12 * Math.PI) * .05;               // little rock back from the bump
+    if (k < CASE_FALL) return easeIn((k - .12) / (CASE_FALL - .12)) * Math.PI / 2;
+    const b = k - CASE_FALL;                                                // settle with a small bounce
+    return Math.PI / 2 - Math.abs(Math.sin(b * 16)) * .07 * Math.exp(-b * 7);
+  },
+  drawSuitcase(x, gy, ang = 0) {
+    g.save(); g.translate(x + 36, gy - 3); g.rotate(ang); g.translate(-(x + 36), -(gy - 3));
+    this.drawSuitcaseBody(x, gy);
+    g.restore();
+  },
+  drawSuitcaseBody(x, gy) {
     g.fillStyle = '#222'; circle(x - 24, gy - 3, 5); circle(x + 24, gy - 3, 5);
     g.strokeStyle = '#3f566a'; g.lineWidth = 3; g.strokeRect(x - 12, gy - 182, 24, 22);
     g.fillStyle = '#5f7d96'; rr(x - 36, gy - 162, 72, 154, 12); g.fill();
@@ -1098,7 +1155,6 @@ scenes.card = {
         const iw = p.img.naturalWidth, ih = p.img.naturalHeight, m = Math.min(iw, ih);
         g.drawImage(p.img, (iw - m) / 2, (ih - m) / 2.4, m, m, -48, -55, 94, 94);
       }
-      txt(p.cap, -1, 52, 11.5, '#5b4a3f', { w: 400 });
       g.restore();
     });
     const fy = pyc + 104;
@@ -1118,14 +1174,26 @@ scenes.card = {
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#f0c64a'; circle(-162, 0, 7);
     g.restore();
-    g.fillStyle = 'rgba(60,40,30,.18)'; ell(112, gy + 2, 48, 7); ell(262, gy + 2, 38, 7);
-    drawBlue(104, gy, 1.9, { pose: 'sit', t, ribbon: true, blink: blinkAt(t, 3), look: .3 });
-    drawXena(262, gy, 1.45, { t, look: -1, glare: .95, blink: blinkAt(t, 4.6, 2) });
+    this.drawChase(t, gy);
     if (t > 1.8) {
       g.globalAlpha = clamp((t - 1.8) / .4, 0, 1);
       g.fillStyle = '#a3192a'; rr(W / 2 - 62, H - 52, 124, 32, 16); g.fill();
       txt('play again', W / 2, H - 36, 15, '#fff'); g.globalAlpha = 1;
     }
+  },
+  // Blue chases Xena round and round in front of the fallen tree, forever
+  drawChase(t, gy) {
+    const span = W + 200, speed = 135;
+    const lead = 95 + Math.sin(t * 1.7) * 30;          // he keeps nearly catching her
+    const bx = ((t * speed) % span) - 100;
+    let xx = bx + lead; if (xx > W + 100) xx -= span;
+    const xHop = Math.abs(Math.sin(t * 9)) * 7, bHop = Math.abs(Math.sin(t * 8 + 1)) * 4;
+    const close = lead < 75;                            // she glances back when he gets close
+    for (const [x, w] of [[bx, 44], [xx, 40]]) { g.fillStyle = 'rgba(60,40,30,.18)'; ell(x + 4, gy + 2, w, 6); }
+    drawBlue(bx, gy - bHop, 1.5, { pose: 'walk', mv: 1, ph: t * 15, t, ribbon: true, ears: .4, blink: 0 });
+    drawBlue(xx, gy - xHop, 1.4, { pose: close ? 'leap' : 'walk', mv: 1, ph: t * 18, t: t + 2, pal: XE_RUN, ears: 1,
+      headRot: close ? -.5 : 0, look: close ? -1 : 0 });
+    if (close && Math.sin(t * 6) > 0) { g.globalAlpha = .9; txt('!', xx + 20, gy - 86, 22, '#a3192a'); g.globalAlpha = 1; }
   }
 };
 
