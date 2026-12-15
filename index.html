@@ -444,7 +444,18 @@ scenes.bed = {
       g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-13, 0); g.lineTo(13, 0); g.stroke();
       g.restore();
     }
-    // two people-shaped lumps under the duvet
+    // two people under the duvet: shoulders/torso from the pillow down, knees further down
+    for (const [hx, br] of [[104, Math.sin(t * 1.6) * 1.2], [240, Math.sin(t * 1.4 + 1) * 1.2]]) {
+      const top = by + 14 - br, bot = by + 150;
+      const tg = g.createLinearGradient(0, top, 0, bot);
+      tg.addColorStop(0, 'rgba(255,255,255,.65)'); tg.addColorStop(.5, 'rgba(255,255,255,.15)'); tg.addColorStop(1, 'rgba(60,60,90,.12)');
+      g.fillStyle = tg;
+      g.beginPath(); g.moveTo(hx - 60, bot); g.bezierCurveTo(hx - 62, top + 40, hx - 54, top + 8, hx - 30, top + 4);
+      g.quadraticCurveTo(hx, top - 4, hx + 30, top + 4); g.bezierCurveTo(hx + 54, top + 8, hx + 62, top + 40, hx + 60, bot); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,70,100,.16)'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(hx - 60, bot - 30); g.bezierCurveTo(hx - 62, top + 40, hx - 54, top + 8, hx - 30, top + 4);
+      g.moveTo(hx + 30, top + 4); g.bezierCurveTo(hx + 54, top + 8, hx + 62, top + 40, hx + 60, bot - 30); g.stroke();
+    }
     const lt = this.lumpTop();
     for (const [lx, ly] of [[112, lt], [246, by + 104 + Math.sin(t * 1.4 + 1) * 1.5]]) {
       const lg = g.createLinearGradient(0, ly, 0, ly + 90);
